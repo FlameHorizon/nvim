@@ -1,11 +1,29 @@
 -- Use Tab and Shift-Tab to navigate native completion popup
-vim.keymap.set("i", "<Tab>", function()
-  return vim.fn.pumvisible() == 1 and "<C-n>" or "<Tab>"
+-- (also jumps between snippet placeholders when a snippet is active)
+vim.keymap.set({ "i", "s" }, "<Tab>", function()
+  if vim.fn.pumvisible() == 1 then
+    return "<C-n>"
+  elseif vim.snippet.active({ direction = 1 }) then
+    vim.schedule(function() vim.snippet.jump(1) end)
+    return ""
+  end
+  return "<Tab>"
 end, { expr = true })
 
-vim.keymap.set("i", "<S-Tab>", function()
-  return vim.fn.pumvisible() == 1 and "<C-p>" or "<S-Tab>"
+vim.keymap.set({ "i", "s" }, "<S-Tab>", function()
+  if vim.fn.pumvisible() == 1 then
+    return "<C-p>"
+  elseif vim.snippet.active({ direction = -1 }) then
+    vim.schedule(function() vim.snippet.jump(-1) end)
+    return ""
+  end
+  return "<S-Tab>"
 end, { expr = true })
+
+-- Expand snippet trigger before the cursor with Ctrl+K
+vim.keymap.set("i", "<C-k>", function()
+  require("config.snippets").expand()
+end, { desc = "Expand snippet" })
 
 -- Confirm item with Enter if popup is visible
 vim.keymap.set("i", "<CR>", function()
